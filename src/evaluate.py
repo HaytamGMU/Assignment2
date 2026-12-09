@@ -50,11 +50,55 @@ def confusion(y_true, y_pred) -> np.ndarray:
     return confusion_matrix(y_true, y_pred, labels=[0, 1])
 
 
-def plot_confusion_matrix(y_true, y_pred, title: str, out_path=None):
-    """Implemented in the evaluation stage."""
-    raise NotImplementedError
+def plot_confusion_matrix(y_true, y_pred, title: str, out_path=None, ax=None):
+    """Annotated 2x2 confusion matrix (counts and row percentages)."""
+    import matplotlib.pyplot as plt
+
+    cm = confusion(y_true, y_pred)
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4.2, 3.6))
+    ax.imshow(cm, cmap="Blues")
+    names = ["negative", "positive"]
+    ax.set_xticks([0, 1], [f"pred {n}" for n in names])
+    ax.set_yticks([0, 1], [f"true {n}" for n in names])
+    row = cm.sum(axis=1, keepdims=True)
+    for i in range(2):
+        for j in range(2):
+            pct = 100 * cm[i, j] / max(row[i, 0], 1)
+            ax.text(j, i, f"{cm[i, j]}\n({pct:.0f}%)", ha="center", va="center",
+                    color="white" if cm[i, j] > cm.max() / 2 else "black", fontsize=11)
+    ax.set_title(title)
+    if out_path is not None:
+        ax.figure.tight_layout()
+        ax.figure.savefig(out_path, dpi=120)
+    return cm
 
 
-def error_examples(df, y_pred, k: int = 5):
-    """Implemented in the evaluation stage."""
-    raise NotImplementedError
+def error_examples(df, y_pred, probs, k: int = 3, chars: int = 300):
+    """The k most confident mistakes per true class, with the start and end of each review.
+
+    `df` needs id, text, label. Confidence = distance of P(positive) from the threshold side.
+    """
+    import pandas as pd
+
+    out = df[["id", "label"]].copy()
+    out["pred"], out["prob_pos"] = y_pred, probs
+    out["words"] = df["text"].str.split().str.len()
+    out["start"] = df["text"].str[:chars]
+    out["end"] = df["text"].str[-chars:]
+    wrong = out[out["label"] != out["pred"]].copy()
+    wrong["confidence"] = (wrong["prob_pos"] - 0.5).abs()
+    parts = [wrong[wrong["label"] == lab].nlargest(k, "confidence") for lab in (0, 1)]
+    return pd.concat(parts).drop(columns="confidence")
+
+
+def error_rate_by_length(df, y_pred, bins=(0, 400, 600, 800, 1000, 10_000)):
+    """Error rate per review-length bucket (words), to see whether truncation hurts long reviews."""
+    import pandas as pd
+
+    words = df["text"].str.split().str.len()
+    bucket = pd.cut(words, bins=list(bins), right=False)
+    wrong = (df["label"].to_numpy() != np.asarray(y_pred)).astype(int)
+    return (pd.DataFrame({"bucket": bucket, "wrong": wrong})
+            .groupby("bucket", observed=True)["wrong"].agg(reviews="size", errors="sum", error_rate="mean")
+            .round(3))
