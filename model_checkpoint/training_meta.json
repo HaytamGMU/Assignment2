@@ -1,0 +1,84 @@
+{
+  "experiment_config": {
+    "model_name": "distilbert-base-uncased",
+    "num_labels": 2,
+    "finetune_mode": "frozen",
+    "dropout": 0.1,
+    "head_dropout": 0.2,
+    "label_smoothing": 0.0,
+    "max_length": 512,
+    "truncation_strategy": "head_tail",
+    "head_tokens": 128,
+    "tail_tokens": 382,
+    "chunk_stride": 128,
+    "n_folds": 5,
+    "val_fraction": 0.2,
+    "seed": 42,
+    "use_class_weights": true,
+    "use_weighted_sampler": false,
+    "tune_threshold_on_val": true,
+    "learning_rate": 0.001,
+    "head_learning_rate": null,
+    "weight_decay": 0.01,
+    "batch_size": 8,
+    "eval_batch_size": 16,
+    "num_workers": 0,
+    "grad_accum_steps": 2,
+    "epochs": 20,
+    "warmup_ratio": 0.1,
+    "max_grad_norm": 1.0,
+    "early_stopping_patience": 4,
+    "device": "auto",
+    "extra": {}
+  },
+  "threshold": 0.49,
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "transformers": "5.27.0"
+  },
+  "selected_experiment": "frozen",
+  "final_epochs": 10,
+  "cv_summary": {
+    "frozen": {
+      "macro_f1_mean": 0.7798,
+      "macro_f1_std": 0.0516,
+      "balanced_acc_mean": 0.7778,
+      "neg_recall_mean": 0.65,
+      "pos_recall_mean": 0.9056,
+      "accuracy_mean": 0.8417,
+      "oof_macro_f1@0.5": 0.784,
+      "oof_threshold": 0.49,
+      "oof_macro_f1@threshold": 0.7859,
+      "mean_epoch_seconds": 0.1911,
+      "best_epochs": [
+        12,
+        20,
+        8,
+        8,
+        10
+      ],
+      "chosen_epochs": 10
+    },
+    "finetune": {
+      "macro_f1_mean": 0.7107,
+      "macro_f1_std": 0.1424,
+      "balanced_acc_mean": 0.7056,
+      "neg_recall_mean": 0.4667,
+      "pos_recall_mean": 0.9444,
+      "accuracy_mean": 0.825,
+      "oof_macro_f1@0.5": 0.7307,
+      "oof_threshold": 0.49,
+      "oof_macro_f1@threshold": 0.731,
+      "mean_epoch_seconds": 251.1623,
+      "best_epochs": [
+        6,
+        4,
+        5,
+        6,
+        1
+      ],
+      "chosen_epochs": 5
+    }
+  },
+  "n_train_reviews": 240
+}
