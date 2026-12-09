@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+outputs/*
+!outputs/.gitkeep
+# NOTE: model_checkpoint/ IS committed (required for submission).
+# DistilBERT weights are ~255 MB (> GitHub's 100 MB file limit) -> use Git LFS:
+#   git lfs install && git lfs track "model_checkpoint/*.safetensors"
